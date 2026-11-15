@@ -32,7 +32,7 @@ const storeTheme = (theme) => {
   try {
     localStorage.setItem(themeStorageKey, theme);
   } catch {
-    /* Die Theme-Auswahl wird in diesem Fall nicht dauerhaft gespeichert. */
+    /* Die Theme-Auswahl wird nicht dauerhaft gespeichert. */
   }
 };
 
@@ -99,38 +99,22 @@ class SiteHeader extends HTMLElement {
 
     const menuButton = this.querySelector(".menu-toggle");
     const menuButtonText = menuButton.querySelector(".visually-hidden");
-
     const navigation = this.querySelector("#main-navigation");
     const navigationLinks = navigation.querySelectorAll("a");
-
     const themeButton = this.querySelector(".theme-toggle");
     const themeButtonIcon = themeButton.querySelector(".theme-toggle-icon");
     const themeButtonText = themeButton.querySelector(".visually-hidden");
 
-    const tabletMediaQuery = window.matchMedia("(min-width: 48rem)");
+    this.tabletMediaQuery = window.matchMedia("(min-width: 48rem)");
 
-    /* Theme-Button passend zur Ansicht im DOM anordnen */
     const positionThemeButton = () => {
-      if (tabletMediaQuery.matches) {
+      if (this.tabletMediaQuery.matches) {
         navigation.after(themeButton);
       } else {
         menuButton.before(themeButton);
       }
     };
 
-    positionThemeButton();
-
-    /* Aktuelle Seite in der Navigation kennzeichnen */
-    const currentPage =
-      window.location.pathname.split("/").pop() || "index.html";
-
-    navigationLinks.forEach((link) => {
-      if (link.getAttribute("href") === currentPage) {
-        link.setAttribute("aria-current", "page");
-      }
-    });
-
-    /* Mobile Navigation öffnen und schließen */
     const openMenu = () => {
       this.setAttribute("data-menu-open", "");
       menuButton.setAttribute("aria-expanded", "true");
@@ -143,7 +127,22 @@ class SiteHeader extends HTMLElement {
       menuButtonText.textContent = "Menü";
     };
 
-    menuButton.addEventListener("click", () => {
+    const updateThemeButton = () => {
+      const darkModeIsActive =
+        document.documentElement.getAttribute("data-theme") === "dark";
+
+      themeButton.setAttribute("aria-pressed", String(darkModeIsActive));
+
+      const buttonText = darkModeIsActive
+        ? "Hellen Modus aktivieren"
+        : "Dunklen Modus aktivieren";
+
+      themeButtonIcon.textContent = darkModeIsActive ? "☀" : "☾";
+      themeButtonText.textContent = buttonText;
+      themeButton.title = buttonText;
+    };
+
+    this.handleMenuButtonClick = () => {
       const menuIsOpen = menuButton.getAttribute("aria-expanded") === "true";
 
       if (menuIsOpen) {
@@ -151,69 +150,91 @@ class SiteHeader extends HTMLElement {
       } else {
         openMenu();
       }
-    });
+    };
 
-    navigationLinks.forEach((link) => {
-      link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", (event) => {
+    this.handleDocumentKeydown = (event) => {
       const menuIsOpen = menuButton.getAttribute("aria-expanded") === "true";
 
       if (event.key === "Escape" && menuIsOpen) {
         closeMenu();
         menuButton.focus();
       }
-    });
-
-    /* Theme-Button aktualisieren */
-    const updateThemeButton = () => {
-      const darkModeIsActive =
-        document.documentElement.getAttribute("data-theme") === "dark";
-
-      themeButton.setAttribute("aria-pressed", String(darkModeIsActive));
-
-      if (darkModeIsActive) {
-        themeButtonIcon.textContent = "☀";
-        themeButtonText.textContent = "Hellen Modus aktivieren";
-        themeButton.title = "Hellen Modus aktivieren";
-      } else {
-        themeButtonIcon.textContent = "☾";
-        themeButtonText.textContent = "Dunklen Modus aktivieren";
-        themeButton.title = "Dunklen Modus aktivieren";
-      }
     };
 
-    updateThemeButton();
-
-    themeButton.addEventListener("click", () => {
+    this.handleThemeButtonClick = () => {
       const currentTheme = document.documentElement.getAttribute("data-theme");
-
       const newTheme = currentTheme === "dark" ? "light" : "dark";
 
       applyTheme(newTheme);
       storeTheme(newTheme);
       updateThemeButton();
-    });
+    };
 
-    /* Änderungen der Systemdarstellung übernehmen,
-       solange keine eigene Auswahl gespeichert wurde */
-    systemThemeQuery.addEventListener("change", (event) => {
+    this.handleSystemThemeChange = (event) => {
       if (getStoredTheme() !== null) {
         return;
       }
 
       applyTheme(event.matches ? "dark" : "light");
       updateThemeButton();
-    });
+    };
 
-    /* Header beim Wechsel der Bildschirmgröße anpassen */
-    tabletMediaQuery.addEventListener("change", (event) => {
+    this.handleTabletChange = (event) => {
       positionThemeButton();
 
       if (event.matches) {
         closeMenu();
       }
+    };
+
+    positionThemeButton();
+    updateThemeButton();
+
+    /* Aktuelle Seite in der Navigation kennzeichnen */
+    const currentPage =
+      window.location.pathname.split("/").pop() || "index.html";
+
+    navigationLinks.forEach((link) => {
+      if (link.getAttribute("href") === currentPage) {
+        link.setAttribute("aria-current", "page");
+      }
+
+      link.addEventListener("click", closeMenu);
+    });
+
+    this.closeMenu = closeMenu;
+    this.navigationLinks = navigationLinks;
+    this.menuButton = menuButton;
+    this.themeButton = themeButton;
+
+    menuButton.addEventListener("click", this.handleMenuButtonClick);
+    themeButton.addEventListener("click", this.handleThemeButtonClick);
+    document.addEventListener("keydown", this.handleDocumentKeydown);
+
+    systemThemeQuery.addEventListener("change", this.handleSystemThemeChange);
+
+    this.tabletMediaQuery.addEventListener("change", this.handleTabletChange);
+  }
+
+  disconnectedCallback() {
+    this.menuButton?.removeEventListener("click", this.handleMenuButtonClick);
+
+    this.themeButton?.removeEventListener("click", this.handleThemeButtonClick);
+
+    document.removeEventListener("keydown", this.handleDocumentKeydown);
+
+    systemThemeQuery.removeEventListener(
+      "change",
+      this.handleSystemThemeChange,
+    );
+
+    this.tabletMediaQuery?.removeEventListener(
+      "change",
+      this.handleTabletChange,
+    );
+
+    this.navigationLinks?.forEach((link) => {
+      link.removeEventListener("click", this.closeMenu);
     });
   }
 }
@@ -269,7 +290,7 @@ class SiteFooter extends HTMLElement {
 
     setBackToTopVisibility(false);
 
-    const headerObserver = new IntersectionObserver(
+    this.headerObserver = new IntersectionObserver(
       ([entry]) => {
         setBackToTopVisibility(!entry.isIntersecting);
       },
@@ -278,21 +299,34 @@ class SiteFooter extends HTMLElement {
       },
     );
 
-    headerObserver.observe(pageHeader);
+    this.headerObserver.observe(pageHeader);
 
-    backToTopLink.addEventListener("click", () => {
+    this.handleBackToTopClick = () => {
       const pageTop = document.querySelector("#page-top");
 
       if (!pageTop) {
         return;
       }
 
-      window.setTimeout(() => {
+      window.clearTimeout(this.focusTimer);
+
+      this.focusTimer = window.setTimeout(() => {
         pageTop.focus({
           preventScroll: true,
         });
       }, 500);
-    });
+    };
+
+    this.backToTopLink = backToTopLink;
+
+    backToTopLink.addEventListener("click", this.handleBackToTopClick);
+  }
+
+  disconnectedCallback() {
+    this.headerObserver?.disconnect();
+    window.clearTimeout(this.focusTimer);
+
+    this.backToTopLink?.removeEventListener("click", this.handleBackToTopClick);
   }
 }
 
@@ -300,9 +334,18 @@ class SiteFooter extends HTMLElement {
    Countdown zum Hamburg-Marathon
    ======================================== */
 
+const marathonStartDate = new Date("2027-04-25T08:30:00+02:00");
+
+const countdownTimeUnits = {
+  minute: 60,
+  hour: 60 * 60,
+  day: 24 * 60 * 60,
+  week: 7 * 24 * 60 * 60,
+};
+
 class MarathonCountdown extends HTMLElement {
   connectedCallback() {
-    this.targetDate = new Date("2027-04-25T08:30:00+02:00");
+    this.targetDate = marathonStartDate;
 
     this.innerHTML = `
       <section
@@ -401,13 +444,9 @@ class MarathonCountdown extends HTMLElement {
     `;
 
     this.weeksElement = this.querySelector("[data-countdown-weeks]");
-
     this.daysElement = this.querySelector("[data-countdown-days]");
-
     this.hoursElement = this.querySelector("[data-countdown-hours]");
-
     this.minutesElement = this.querySelector("[data-countdown-minutes]");
-
     this.secondsElement = this.querySelector("[data-countdown-seconds]");
 
     this.displayElement = this.querySelector(".marathon-countdown-display");
@@ -416,9 +455,11 @@ class MarathonCountdown extends HTMLElement {
 
     this.updateCountdown();
 
-    this.countdownInterval = window.setInterval(() => {
-      this.updateCountdown();
-    }, 1000);
+    if (!this.countdownHasFinished) {
+      this.countdownInterval = window.setInterval(() => {
+        this.updateCountdown();
+      }, 1000);
+    }
   }
 
   disconnectedCallback() {
@@ -430,9 +471,7 @@ class MarathonCountdown extends HTMLElement {
   }
 
   updateCountdown() {
-    const currentDate = new Date();
-    const remainingMilliseconds =
-      this.targetDate.getTime() - currentDate.getTime();
+    const remainingMilliseconds = this.targetDate.getTime() - Date.now();
 
     if (remainingMilliseconds <= 0) {
       this.finishCountdown();
@@ -441,35 +480,32 @@ class MarathonCountdown extends HTMLElement {
 
     const totalSeconds = Math.ceil(remainingMilliseconds / 1000);
 
-    const secondsPerMinute = 60;
-    const secondsPerHour = 60 * secondsPerMinute;
-    const secondsPerDay = 24 * secondsPerHour;
-    const secondsPerWeek = 7 * secondsPerDay;
+    const weeks = Math.floor(totalSeconds / countdownTimeUnits.week);
 
-    const weeks = Math.floor(totalSeconds / secondsPerWeek);
-
-    const days = Math.floor((totalSeconds % secondsPerWeek) / secondsPerDay);
-
-    const hours = Math.floor((totalSeconds % secondsPerDay) / secondsPerHour);
-
-    const minutes = Math.floor(
-      (totalSeconds % secondsPerHour) / secondsPerMinute,
+    const days = Math.floor(
+      (totalSeconds % countdownTimeUnits.week) / countdownTimeUnits.day,
     );
 
-    const seconds = totalSeconds % secondsPerMinute;
+    const hours = Math.floor(
+      (totalSeconds % countdownTimeUnits.day) / countdownTimeUnits.hour,
+    );
+
+    const minutes = Math.floor(
+      (totalSeconds % countdownTimeUnits.hour) / countdownTimeUnits.minute,
+    );
+
+    const seconds = totalSeconds % countdownTimeUnits.minute;
 
     this.weeksElement.textContent = this.formatValue(weeks);
-
     this.daysElement.textContent = this.formatValue(days);
-
     this.hoursElement.textContent = this.formatValue(hours);
-
     this.minutesElement.textContent = this.formatValue(minutes);
-
     this.secondsElement.textContent = this.formatValue(seconds);
   }
 
   finishCountdown() {
+    this.countdownHasFinished = true;
+
     window.clearInterval(this.countdownInterval);
 
     this.displayElement.hidden = true;
