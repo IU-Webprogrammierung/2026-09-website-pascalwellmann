@@ -13,6 +13,12 @@
   --color-action: #a52632;
   --color-on-action: #ffffff;
 
+  /* Countdown */
+  --color-countdown-background: #102c3d;
+  --color-countdown-text: #ffffff;
+  --color-countdown-number: #f05a67;
+  --color-countdown-border: #006b7d;
+
   /* Flächen */
   --color-background: #e7f2f5;
   --color-surface: #fffdf8;
@@ -61,6 +67,12 @@
   /* Aktionsfarben */
   --color-action: #b93b48;
   --color-on-action: #ffffff;
+
+  /* Countdown */
+  --color-countdown-background: #182e39;
+  --color-countdown-text: #f5f7f8;
+  --color-countdown-number: #ff6f7b;
+  --color-countdown-border: #72d3df;
 
   /* Flächen */
   --color-background: #0e1821;
@@ -182,6 +194,7 @@ body {
 }
 
 site-header,
+marathon-countdown,
 site-footer {
   display: block;
 }
@@ -622,6 +635,134 @@ site-header[data-menu-open] {
     & > .theme-toggle {
       margin-inline-start: 0;
     }
+  }
+}
+
+/* ========================================
+   Countdown zum Hamburg-Marathon
+   ======================================== */
+
+marathon-countdown {
+  width: min(calc(100% - 2rem), var(--content-width));
+  margin: var(--space-sm) auto 0;
+}
+
+.marathon-countdown {
+  display: grid;
+  gap: var(--space-xs);
+  padding: 0.75rem var(--space-sm);
+  border: 0.0625rem solid var(--color-countdown-border);
+  border-radius: var(--border-radius);
+  background-color: var(--color-countdown-background);
+  color: var(--color-countdown-text);
+  box-shadow: var(--shadow-small);
+}
+
+.marathon-countdown-heading {
+  margin: 0;
+  color: var(--color-countdown-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.marathon-countdown-display {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.marathon-countdown-unit {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  text-align: center;
+
+  &:not(:last-child)::after {
+    content: ":";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: -0.25rem;
+    color: var(--color-countdown-text);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: clamp(1.25rem, 7vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+.marathon-countdown-value {
+  color: var(--color-countdown-number);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: clamp(1.25rem, 7vw, 2.25rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.marathon-countdown-label {
+  overflow: hidden;
+  color: var(--color-countdown-text);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.countdown-label-long {
+  display: none;
+}
+
+.marathon-countdown-finished {
+  margin: 0;
+  color: var(--color-countdown-number);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Abstand zum nachfolgenden Hauptinhalt */
+body > marathon-countdown + main {
+  padding-block-start: var(--space-md);
+}
+
+/* Tablet und Desktop */
+@media (min-width: 48rem) {
+  .marathon-countdown {
+    padding-inline: var(--space-md);
+  }
+
+  .marathon-countdown-heading {
+    font-size: 0.8125rem;
+  }
+
+  .marathon-countdown-display {
+    gap: var(--space-xs);
+  }
+
+  .marathon-countdown-unit:not(:last-child)::after {
+    inset-inline-end: -0.375rem;
+  }
+
+  .marathon-countdown-value {
+    font-size: 2.25rem;
+  }
+
+  .marathon-countdown-label {
+    font-size: 0.6875rem;
+  }
+
+  .countdown-label-short {
+    display: none;
+  }
+
+  .countdown-label-long {
+    display: inline;
   }
 }
 
@@ -2563,6 +2704,7 @@ dl {
   /* Navigation, Bedienelemente und große Bilder ausblenden */
 
   site-header,
+  marathon-countdown,
   site-footer,
   .button,
   .button-group,
@@ -2672,52 +2814,52 @@ dl {
 
   /* Marathonstationen */
 
-.page-journey .journey-stations {
-  display: block !important;
-}
+  .page-journey .journey-stations {
+    display: block !important;
+  }
 
-.page-journey .journey-stations > h2 {
-  margin-block-end: 0.25rem;
-}
+  .page-journey .journey-stations > h2 {
+    margin-block-end: 0.25rem;
+  }
 
-.page-journey .journey-timeline {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
+  .page-journey .journey-timeline {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
 
-.page-journey .journey-timeline::before,
-.page-journey .journey-timeline-item::before {
-  display: none !important;
-}
+  .page-journey .journey-timeline::before,
+  .page-journey .journey-timeline-item::before {
+    display: none !important;
+  }
 
-.page-journey .journey-timeline-item {
-  padding: 0;
-  break-inside: avoid;
-}
+  .page-journey .journey-timeline-item {
+    padding: 0;
+    break-inside: avoid;
+  }
 
-.page-journey .journey-stations article {
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-}
+  .page-journey .journey-stations article {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+  }
 
-.page-journey .journey-stations article h3 {
-  margin-block-end: 0.25rem;
-}
+  .page-journey .journey-stations article h3 {
+    margin-block-end: 0.25rem;
+  }
 
-.page-journey .journey-stations article .journey-result {
-  gap: 0.125rem;
-  margin-block: 0.25rem;
-}
+  .page-journey .journey-stations article .journey-result {
+    gap: 0.125rem;
+    margin-block: 0.25rem;
+  }
 
-.page-journey .journey-stations article details {
-  margin-block-start: 0.375rem;
-  padding-block-start: 0.375rem;
-}
+  .page-journey .journey-stations article details {
+    margin-block-start: 0.375rem;
+    padding-block-start: 0.375rem;
+  }
 
-.page-journey .journey-stations article summary {
-  font-size: 10pt;
-}
+  .page-journey .journey-stations article summary {
+    font-size: 10pt;
+  }
 
   /* Kennzahlen auf der Seite „Mein Weg“ */
 

@@ -297,8 +297,190 @@ class SiteFooter extends HTMLElement {
 }
 
 /* ========================================
+   Countdown zum Hamburg-Marathon
+   ======================================== */
+
+class MarathonCountdown extends HTMLElement {
+  connectedCallback() {
+    this.targetDate = new Date("2027-04-25T08:30:00+02:00");
+
+    this.innerHTML = `
+      <section
+        class="marathon-countdown"
+        aria-label="Countdown zum Hamburg-Marathon 2027"
+      >
+        <p class="marathon-countdown-heading" aria-hidden="true">
+          Noch bis Hamburg 2027
+        </p>
+
+        <p class="visually-hidden">
+          Countdown bis zum Hamburg-Marathon am
+          25. April 2027 um 8:30 Uhr.
+        </p>
+
+        <div class="marathon-countdown-display" aria-hidden="true">
+          <span class="marathon-countdown-unit">
+            <strong
+              class="marathon-countdown-value"
+              data-countdown-weeks
+            >
+              00
+            </strong>
+
+            <span class="marathon-countdown-label">
+              <span class="countdown-label-short">Wo.</span>
+              <span class="countdown-label-long">Wochen</span>
+            </span>
+          </span>
+
+          <span class="marathon-countdown-unit">
+            <strong
+              class="marathon-countdown-value"
+              data-countdown-days
+            >
+              00
+            </strong>
+
+            <span class="marathon-countdown-label">
+              <span class="countdown-label-short">Tg.</span>
+              <span class="countdown-label-long">Tage</span>
+            </span>
+          </span>
+
+          <span class="marathon-countdown-unit">
+            <strong
+              class="marathon-countdown-value"
+              data-countdown-hours
+            >
+              00
+            </strong>
+
+            <span class="marathon-countdown-label">
+              <span class="countdown-label-short">Std.</span>
+              <span class="countdown-label-long">Stunden</span>
+            </span>
+          </span>
+
+          <span class="marathon-countdown-unit">
+            <strong
+              class="marathon-countdown-value"
+              data-countdown-minutes
+            >
+              00
+            </strong>
+
+            <span class="marathon-countdown-label">
+              <span class="countdown-label-short">Min.</span>
+              <span class="countdown-label-long">Minuten</span>
+            </span>
+          </span>
+
+          <span class="marathon-countdown-unit">
+            <strong
+              class="marathon-countdown-value"
+              data-countdown-seconds
+            >
+              00
+            </strong>
+
+            <span class="marathon-countdown-label">
+              <span class="countdown-label-short">Sek.</span>
+              <span class="countdown-label-long">Sekunden</span>
+            </span>
+          </span>
+        </div>
+
+        <p
+          class="marathon-countdown-finished"
+          data-countdown-finished
+          hidden
+        >
+          Der Hamburg-Marathon ist gestartet.
+        </p>
+      </section>
+    `;
+
+    this.weeksElement = this.querySelector("[data-countdown-weeks]");
+
+    this.daysElement = this.querySelector("[data-countdown-days]");
+
+    this.hoursElement = this.querySelector("[data-countdown-hours]");
+
+    this.minutesElement = this.querySelector("[data-countdown-minutes]");
+
+    this.secondsElement = this.querySelector("[data-countdown-seconds]");
+
+    this.displayElement = this.querySelector(".marathon-countdown-display");
+
+    this.finishedElement = this.querySelector("[data-countdown-finished]");
+
+    this.updateCountdown();
+
+    this.countdownInterval = window.setInterval(() => {
+      this.updateCountdown();
+    }, 1000);
+  }
+
+  disconnectedCallback() {
+    window.clearInterval(this.countdownInterval);
+  }
+
+  formatValue(value) {
+    return String(value).padStart(2, "0");
+  }
+
+  updateCountdown() {
+    const currentDate = new Date();
+    const remainingMilliseconds =
+      this.targetDate.getTime() - currentDate.getTime();
+
+    if (remainingMilliseconds <= 0) {
+      this.finishCountdown();
+      return;
+    }
+
+    const totalSeconds = Math.ceil(remainingMilliseconds / 1000);
+
+    const secondsPerMinute = 60;
+    const secondsPerHour = 60 * secondsPerMinute;
+    const secondsPerDay = 24 * secondsPerHour;
+    const secondsPerWeek = 7 * secondsPerDay;
+
+    const weeks = Math.floor(totalSeconds / secondsPerWeek);
+
+    const days = Math.floor((totalSeconds % secondsPerWeek) / secondsPerDay);
+
+    const hours = Math.floor((totalSeconds % secondsPerDay) / secondsPerHour);
+
+    const minutes = Math.floor(
+      (totalSeconds % secondsPerHour) / secondsPerMinute,
+    );
+
+    const seconds = totalSeconds % secondsPerMinute;
+
+    this.weeksElement.textContent = this.formatValue(weeks);
+
+    this.daysElement.textContent = this.formatValue(days);
+
+    this.hoursElement.textContent = this.formatValue(hours);
+
+    this.minutesElement.textContent = this.formatValue(minutes);
+
+    this.secondsElement.textContent = this.formatValue(seconds);
+  }
+
+  finishCountdown() {
+    window.clearInterval(this.countdownInterval);
+
+    this.displayElement.hidden = true;
+    this.finishedElement.hidden = false;
+  }
+}
+
+/* ========================================
    Web Components registrieren
    ======================================== */
 
 customElements.define("site-header", SiteHeader);
+customElements.define("marathon-countdown", MarathonCountdown);
 customElements.define("site-footer", SiteFooter);
