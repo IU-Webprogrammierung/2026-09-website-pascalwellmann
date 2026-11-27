@@ -301,20 +301,34 @@ class SiteFooter extends HTMLElement {
 
     this.headerObserver.observe(pageHeader);
 
-    this.handleBackToTopClick = () => {
+    this.handleBackToTopClick = (event) => {
+      event.preventDefault();
+
       const pageTop = document.querySelector("#page-top");
 
       if (!pageTop) {
         return;
       }
 
+      const reducedMotionIsPreferred = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotionIsPreferred ? "auto" : "smooth",
+      });
+
       window.clearTimeout(this.focusTimer);
 
-      this.focusTimer = window.setTimeout(() => {
-        pageTop.focus({
-          preventScroll: true,
-        });
-      }, 500);
+      this.focusTimer = window.setTimeout(
+        () => {
+          pageTop.focus({
+            preventScroll: true,
+          });
+        },
+        reducedMotionIsPreferred ? 0 : 500,
+      );
     };
 
     this.backToTopLink = backToTopLink;

@@ -175,22 +175,15 @@ body {
   text-decoration-thickness: 0.125rem;
   text-underline-offset: 0.2rem;
   transform: translate(-50%, calc(-100% - var(--space-sm)));
+  transition: transform 150ms ease;
 }
 
-.skip-link:focus {
-  position: relative;
-  inset: auto;
-  display: block;
-  width: fit-content;
-  margin: 0 auto var(--space-xs);
-  border-color: var(--color-focus);
-  color: var(--color-primary);
-  transform: none;
-}
-
+.skip-link:focus,
 .skip-link:focus-visible {
+  border-color: var(--color-focus);
   outline: 0.1875rem solid var(--color-focus);
   outline-offset: 0.125rem;
+  transform: translate(-50%, 0);
 }
 
 site-header,
@@ -269,6 +262,10 @@ dd {
   margin-inline-start: 0;
 }
 
+abbr[title] {
+  text-decoration: none;
+}
+
 /* ========================================
    Links und Tastaturbedienung
    ======================================== */
@@ -338,7 +335,7 @@ header {
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-sm);
-  padding-block: var(--space-sm);
+  padding-block: 3.5rem var(--space-sm);
   border-bottom: 0.125rem solid var(--color-border);
 
   /* Logo */
@@ -536,7 +533,7 @@ site-header[data-menu-open] {
   header {
     grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: var(--space-sm);
-    padding-block: var(--space-md);
+    padding-block: 3.5rem var(--space-md);
 
     /* Logo links */
     & > .site-brand {
@@ -622,14 +619,6 @@ site-header[data-menu-open] {
     & > .site-brand img {
       max-width: 13rem;
       max-height: 4.5rem;
-    }
-
-    & > nav ul {
-      gap: 0.45rem;
-    }
-
-    & > nav a {
-      padding: 0.5rem 0.375rem;
     }
 
     & > .theme-toggle {
@@ -1036,12 +1025,6 @@ dl {
     border-color 150ms ease,
     color 150ms ease;
 
-  &:hover {
-    border-color: var(--color-primary);
-    background-color: var(--color-primary);
-    color: var(--color-on-action);
-  }
-
   &:focus-visible {
     outline: 0.1875rem solid var(--color-focus);
     outline-offset: 0.1875rem;
@@ -1050,11 +1033,16 @@ dl {
   &.button--secondary {
     background-color: transparent;
     color: var(--color-secondary);
+  }
+}
 
-    &:hover {
-      background-color: var(--color-primary);
-      color: var(--color-on-action);
-    }
+/* Hover-Effekt nur auf Geräten mit präzisem Mauszeiger */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover,
+  .button.button--secondary:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-background);
   }
 }
 
@@ -1781,17 +1769,6 @@ dl {
   }
 }
 
-/* Piktogramme im dunklen Farbschema */
-:root[data-theme="dark"] .page-training {
-  & .training-icon {
-    padding: var(--space-xs);
-    border: 0.0625rem solid var(--color-border);
-    border-radius: 50%;
-    background-color: var(--color-image-background);
-    box-shadow: var(--shadow-small);
-  }
-}
-
 /* Trainingsmedien im dunklen Farbschema */
 :root[data-theme="dark"] .page-training {
   & .training-icon {
@@ -1889,12 +1866,6 @@ dl {
       grid-template-columns: 2fr 1fr;
     }
 
-    /* Einleitung und Trainingsbereiche über die gesamte Breite */
-    & .training-intro,
-    & .training-areas {
-      grid-column: 1 / -1;
-    }
-
     /* Vier Trainingsbereiche nebeneinander */
     & .training-areas {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1903,16 +1874,7 @@ dl {
     /* Wochenstruktur links */
     & .training-week {
       grid-column: 1;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-content: start;
-
-      & > h2,
-      & > p,
-      & > .training-table-title,
-      & > .training-table-hint,
-      & > .training-table-wrapper {
-        grid-column: 1 / -1;
-      }
     }
 
     /* Belastungssteuerung rechts */
@@ -1933,17 +1895,6 @@ dl {
       & img {
         height: 24rem;
       }
-    }
-
-    /* Phasen und Grundsätze nebeneinander */
-    & .training-phase {
-      grid-column: 1;
-    }
-
-    & .training-principles {
-      grid-column: 2;
-      align-self: stretch;
-      height: 100%;
     }
   }
 }
@@ -2032,13 +1983,14 @@ dl {
   /* Streckenkarte */
   & .competition-route {
     width: 100%;
-    max-width: 42rem;
-    margin: var(--space-sm) auto;
+    max-width: none;
+    margin: var(--space-sm) 0;
 
     & img {
+      display: block;
       width: 100%;
-      max-height: 26rem;
-      object-fit: contain;
+      height: auto;
+      max-height: none;
       border: 0.0625rem solid var(--color-border);
       border-radius: var(--border-radius);
       background-color: var(--color-image-background);
@@ -2329,10 +2281,6 @@ dl {
         "planned note";
     }
 
-    & .competitions-main dl {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
     & .competitions-balance dl {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -2527,16 +2475,6 @@ dl {
       }
     }
 
-    /* Zwei Karten nebeneinander */
-    & .equipment-cycling,
-    & .equipment-homegym {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-
-      & > h2 {
-        grid-column: 1 / -1;
-      }
-    }
-
     /* Bildhöhen an schmalere Desktopkarten anpassen */
     & .equipment-running .equipment-image {
       height: 15rem;
@@ -2607,21 +2545,18 @@ dl {
     stroke-width: 0.3rem;
     stroke-linecap: round;
     stroke-dasharray: 0.75rem 0.75rem;
-    vector-effect: non-scaling-stroke;
   }
 
   & .not-found-start {
     fill: var(--color-primary);
     stroke: var(--color-surface);
     stroke-width: 0.25rem;
-    vector-effect: non-scaling-stroke;
   }
 
   & .not-found-finish {
     fill: var(--color-action);
     stroke: var(--color-surface);
     stroke-width: 0.25rem;
-    vector-effect: non-scaling-stroke;
   }
 
   & .not-found-code {
@@ -2670,9 +2605,9 @@ dl {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    /* Bereiche über die gesamte Inhaltsbreite */
+    /* Über die gesamte Inhaltsbreite */
     & .privacy-intro,
-    & .privacy-links,
+    & .privacy-complaint,
     & .privacy-date {
       grid-column: 1 / -1;
     }

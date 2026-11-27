@@ -8,13 +8,18 @@
       name="description"
       content="Die aufgerufene Seite wurde auf Road to Hamburg nicht gefunden."
     />
-
     <meta name="robots" content="noindex" />
 
     <title>Seite nicht gefunden | Road to Hamburg</title>
 
+    <link
+      rel="icon"
+      type="image/webp"
+      href="assets/img/road-to-hamburg-logo-320.webp"
+    />
     <link rel="stylesheet" href="assets/css/styles.css" />
-    <script src="assets/js/components.js" defer></script>
+
+    <script src="assets/js/components.js"></script>
   </head>
 
   <body class="page-not-found">
@@ -27,20 +32,36 @@
         <h1>Diese Strecke führt ins Leere.</h1>
 
         <div class="not-found-visual" aria-hidden="true">
-          <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+          <svg
+            viewBox="0 0 700 220"
+            width="700"
+            height="220"
+            xmlns="http://www.w3.org/2000/svg"
+          >
             <path
               class="not-found-route"
-              d="
-                M 45 165
-                C 120 60, 195 195, 275 105
-                S 430 35, 505 125
-                S 610 190, 655 70
-              "
+              vector-effect="non-scaling-stroke"
+              d="M 45 165
+                 C 120 60, 195 195, 275 105
+                 S 430 35, 505 125
+                 S 610 190, 655 70"
             />
 
-            <circle class="not-found-start" cx="45" cy="165" r="11" />
+            <circle
+              class="not-found-start"
+              cx="45"
+              cy="165"
+              r="11"
+              vector-effect="non-scaling-stroke"
+            />
 
-            <circle class="not-found-finish" cx="655" cy="70" r="11" />
+            <circle
+              class="not-found-finish"
+              cx="655"
+              cy="70"
+              r="11"
+              vector-effect="non-scaling-stroke"
+            />
           </svg>
 
           <span class="not-found-code">404</span>
@@ -52,7 +73,7 @@
         </p>
 
         <p class="button-group">
-          <a class="button" href="index.html"> Zur Startseite </a>
+          <a class="button" href="index.html">Zur Startseite</a>
 
           <a class="button button--secondary" href="mein-weg.html">
             Meinen Weg ansehen
