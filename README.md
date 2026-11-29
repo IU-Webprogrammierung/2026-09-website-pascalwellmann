@@ -1,164 +1,72 @@
 # Road to Hamburg
 
-„Road to Hamburg“ ist ein persönlicher, nicht gewerblicher Webauftritt, der meinen Trainings- und Wettkampfweg zum Hamburg-Marathon 2027 dokumentiert. Ziel ist eine neue persönliche Bestzeit und erstmals eine Marathonzeit von unter vier Stunden.
+Persönlicher, nicht gewerblicher Webauftritt über meinen Trainings- und Wettkampfweg zum Hamburg-Marathon 2027. Mein Ziel ist eine neue persönliche Bestzeit und erstmals eine Marathonzeit unter vier Stunden.
 
 ## Seitenstruktur
 
-Der Webauftritt besteht aus folgenden Seiten:
+- **Start:** Marathonziel, persönliche Kennzahlen und aktueller Stand
+- **Mein Weg:** Vier Marathonstationen mit Ergebnissen und Erfahrungsberichten
+- **Training:** Trainingsbereiche, Wochenstruktur, Belastungssteuerung und Trainingsphasen
+- **Wettkämpfe:** Hauptwettkampf mit Streckenkarte, Vorbereitungswettkämpfe und bisherige Bilanz
+- **Ausrüstung:** Persönlich genutzte Trainingsgeräte
+- Ergänzend: Impressum, Datenschutzerklärung und individuelle 404-Seite
 
-- Startseite mit Ziel, Kennzahlen und aktuellem Stand
-- Mein Weg mit bisherigen Marathonstationen und Erfahrungsberichten
-- Training mit Trainingsbereichen, Wochenstruktur, Belastungssteuerung und Trainingsphasen
-- Wettkämpfe mit Hauptwettkampf, Vorbereitungswettkämpfen und bisheriger Bilanz
-- Ausrüstung mit persönlich genutzten Trainingsgeräten
-- Impressum
-- Datenschutzerklärung
+## Erweiterungen und Leistungen in der Finalisierungsphase
 
-## Responsive Umsetzung
+Das responsive Grundlayout und die zentralen Header- und Footer-Komponenten aus Phase 2 blieben erhalten. Darauf aufbauend kamen folgende Erweiterungen und Überarbeitungen hinzu:
 
-Die Website wurde nach dem Mobile-First-Prinzip entwickelt.
+- **Dark Mode:** Das Farbsystem wurde um ein dunkles Schema ergänzt. Ohne manuelle Auswahl gilt die Systemeinstellung. Eine manuelle Auswahl wird in `localStorage` gespeichert und bleibt beim Seitenwechsel erhalten.
+- **Live-Countdown:** Auf den Hauptseiten zeigt ein Countdown Wochen, Tage, Stunden, Minuten und Sekunden bis zum Hamburg-Marathon. Er macht das Projektziel sichtbar, ohne Platz in der Navigation zu beanspruchen.
+- **Marathon-Zeitleiste:** Aus den vier vorhandenen Marathonstationen entstand eine responsive Zeitleiste. Die zeitliche Abfolge ist auf einen Blick erkennbar; die Erfahrungsberichte bleiben aufklappbar.
+- **Sprunglink und Zurück-nach-oben-Link:** Der Sprunglink führt nach Neuladen durch Betätigung der Tabulator-Taste + Enter direkt zum Hauptinhalt und überdeckt beim Einblenden nicht die Navigation. Auf längeren Seiten erleichtert ein beim Scrollen eingeblendeter Link die Rückkehr zum Seitenanfang.
+- **Druckansichten:** Eigene Druckregeln passen Raster, Tabellen und Seitenumbrüche an. Für den Ausdruck entbehrliche Bilder werden ausgeblendet, damit die Inhalte kompakt und lesbar bleiben.
+- **Individuelle 404-Seite:** Eine selbst gestaltete SVG-Strecke greift das Laufthema auf. Links zur Startseite und zu „Mein Weg“ bieten einen direkten Wiedereinstieg.
+- **Refactoring:** Die Web Components melden ihre Ereignislistener beim Entfernen wieder ab. Im HTML und CSS wurden unnötige Container sowie überflüssige und widersprüchliche Regeln bereinigt, um die Pflege zu vereinfachen.
+- **Verbesserungen aus manuellen Tests:** NVDA las kompakte Laufzeiten wie `04:00:51 Stunden` teilweise als Uhrzeit. Die sichtbare Schreibweise blieb erhalten; Screenreader erhalten die ausgeschriebene Dauer. Dies wurde in einem kurzen Videoausschnitt dokumentiert. Außerdem wurde der Hover-Kontrast der Aktionslinks im hellen und dunklen Modus verbessert.
 
-Verwendete Darstellungsbereiche:
+## Responsive Umsetzung und CSS
 
-- Smartphone: 320 bis 767 Pixel
-- Tablet: 768 bis 1199 Pixel
-- Desktop: ab 1200 Pixel
-
-Die Inhaltsanordnung wird mit CSS Grid, Flexbox und Media Queries an die verfügbare Bildschirmbreite angepasst. Je nach Seite kommen einspaltige Darstellungen, zweispaltige Raster, vier Spalten sowie Aufteilungen im Verhältnis von ungefähr zwei Dritteln zu einem Drittel zum Einsatz.
+- **Mobile First:** Einspaltige Grunddarstellung; Breakpoints bei `48rem` und `75rem` (bei 16 px Schriftbasis: 768 und 1200 Pixel).
+- **Layout:** CSS Grid mit benannten Rasterbereichen steuert die Inhaltsanordnung. Je nach Seite entstehen zwei oder vier Spalten sowie Aufteilungen im Verhältnis von etwa zwei Dritteln zu einem Drittel. Flexbox richtet Navigation und Aktionslinks aus.
+- **Wiederverwendbare Gestaltung:** Gemeinsame Button- und Kartenklassen, CSS Custom Properties für Farben und Abstände, natives CSS-Nesting, logische Eigenschaften und responsive Schriftgrößen mit `clamp()`.
 
 ## HTML
 
-Zum Einsatz kommen unter anderem:
-
-- semantische Elemente wie `header`, `nav`, `main`, `section`, `article`, `aside` und `footer`
-- Definitionslisten für Kennzahlen und strukturierte Daten
-- `figure` und `figcaption` für Bilder und Quellenangaben
-- `details` und `summary` für aufklappbare Inhalte
-- `time` mit maschinenlesbaren Datums- und Zeitangaben
-- Tabellen mit `caption`, Spalten- und Zeilenüberschriften
-- individuelle Seitentitel und Meta-Beschreibungen
-- passende Alternativtexte beziehungsweise dekorative Bilder mit leerem `alt`-Attribut
-
-## CSS
-
-Die Gestaltung wurde ohne CSS-Framework umgesetzt.
-
-Verwendet werden unter anderem:
-
-- CSS Custom Properties für Farben, Abstände, Schatten und Größen
-- natives CSS-Nesting
-- CSS Grid und Flexbox
-- Media Queries
-- responsive Schriftgrößen mit `clamp()`
-- logische Eigenschaften wie `margin-block` und `padding-inline`
-- Fokus-, Hover- und Aktivzustände
-- wiederverwendbare Button- und Kartenklassen
-- Grid-Templates und benannte Grid-Bereiche
-- reduzierte Bewegungen über `prefers-reduced-motion`
-
-Auf den nachträglichen Einsatz eines CSS-Frameworks wurde bewusst verzichtet, da die individuelle responsive Gestaltung bereits vollständig mit eigenem CSS umgesetzt wurde.
+- Semantische Seitenstruktur mit `header`, `nav`, `main`, `section`, `article`, `aside` und `footer`
+- Definitionslisten für Kennzahlen, `figure` und `figcaption` für Bilder und Beschreibungen sowie `time` für maschinenlesbare Datums- und Zeitangaben
+- Native aufklappbare Inhalte mit `details` und `summary`
+- Trainingstabelle mit `caption` sowie Spalten- und Zeilenüberschriften; auf schmalen Bildschirmen innerhalb ihres Containers horizontal scrollbar
+- Individuelle Seitentitel und Meta-Beschreibungen
 
 ## JavaScript
 
-Wiederkehrende globale Elemente werden nach dem DRY-Prinzip über Web Components erzeugt:
-
-- `<site-header>`
-- `<site-footer>`
-
-Die JavaScript-Datei:
-
-- fügt Header und Footer zentral ein,
-- kennzeichnet den aktuellen Navigationspunkt mit `aria-current="page"`,
-- steuert das mobile Menü,
-- aktualisiert `aria-expanded`,
-- ermöglicht eine einheitliche Navigation auf allen Seiten.
+- `<site-header>` bündelt Kopfbereich und Navigation. Das mobile Menü meldet seinen Zustand über `aria-expanded`. Beim Schließen mit `Escape` kehrt der Fokus zur Menüschaltfläche zurück. Die aktuelle Seite wird mit `aria-current="page"` gekennzeichnet.
+- `<site-footer>` bindet den gemeinsamen Fußbereich ein.
+- `<marathon-countdown>` bündelt die Darstellung und Aktualisierung des Countdowns, damit seine Logik nur einmal gepflegt werden muss.
 
 ## Barrierefreiheit
 
-Umgesetzte Maßnahmen:
-
-- semantische HTML-Struktur
-- logische Überschriftenhierarchie
-- vollständige Tastaturbedienbarkeit
-- sichtbare Fokusmarkierungen
-- ausreichend große Bedienelemente
-- kontrastreiche Farben
-- verständliche Link- und Buttontexte
-- Alternativtexte für inhaltlich relevante Bilder
-- dekorative Bilder werden für assistive Technologien ausgeblendet
-- ARIA-Beschriftungen für Navigation und Menü
-- `aria-current` für die aktuelle Seite
-- `aria-expanded` und `aria-controls` für das mobile Menü
-- Screenreader-Klasse für visuell ausgeblendete Beschriftungen
-- Berücksichtigung von `prefers-reduced-motion`
-- bei 200 Prozent Zoom weiterhin nutzbare Darstellung
-- horizontal scrollbar eingebundene Trainingstabelle auf kleinen Bildschirmen
+- Logische Überschriftenhierarchie, verständliche Link- und Buttontexte sowie sichtbare Tastaturfokus-Markierungen
+- Ausreichend große Bedienelemente und kontrastreiche Farben
+- Aussagekräftige Alternativtexte für inhaltliche Bilder; dekorative Bilder werden für assistive Technologien ausgeblendet
+- Visuell ausgeblendete Beschriftungen, wo ein sichtbares Symbol allein nicht genügt
+- Berücksichtigung der Systemeinstellung für reduzierte Bewegung über `prefers-reduced-motion`
 
 ## Bild- und Performanceoptimierung
 
-Die Bilddateien wurden für die finale Phase überarbeitet:
-
-- Umstellung großer PNG-Dateien auf WebP
-- Anpassung überdimensionierter Bildauflösungen
-- responsive Hero-Bilder mit `srcset` und `sizes`
-- hohe Ladepriorität für sichtbare Hero-Bilder mit `fetchpriority="high"`
-- Lazy Loading für weiter unten liegende Bilder
-- explizite Bildabmessungen zur Reduzierung von Layoutverschiebungen
-- verkleinerte Trainingspiktogramme
-- responsive Logo-Varianten
-- Favicon zur Vermeidung unnötiger 404-Anfragen
-
-## Refactoring
-
-Im Projektverlauf wurden unter anderem folgende Überarbeitungen vorgenommen:
-
-- globale Header- und Footerbestandteile in Web Components ausgelagert
-- Seitentitel und Meta-Beschreibungen individualisiert
-- überflüssige und widersprüchliche CSS-Regeln bereinigt
-- Kommentare vereinheitlicht
-- unnötige Container geprüft und semantische Elemente bevorzugt
-- mobile, Tablet- und Desktopanordnungen konkretisiert
-- wiederkehrende Gestaltung über gemeinsame Klassen und Variablen vereinheitlicht
-- Bildformate, Bildgrößen und Ladeverhalten optimiert
-- Layoutverschiebungen durch die frühzeitige Registrierung der Web Components reduziert
-- allgemeine Platzhalter durch konkrete Inhalte ersetzt
+- In der Finalisierungsphase wurden große PNG-Dateien durch passend dimensionierte WebP-Dateien ersetzt und Trainingspiktogramme verkleinert.
+- Hero-Bilder, Logo und Streckenkarte bieten über `srcset` und `sizes` mehrere Auflösungen an.
+- Hero-Bilder erhalten mit `fetchpriority="high"` eine höhere Ladepriorität. Weiter unten liegende Bilder werden verzögert geladen. Explizite Bildabmessungen reservieren Platz vor dem Laden.
 
 ## Tests und Qualitätssicherung
 
-Verwendete Prüfwerkzeuge und Testverfahren:
+- **HTML und CSS Validator:** Alle HTML-Seiten ohne Fehler oder Warnungen validiert. Das Stylesheet wurde ohne Validierungsfehler geprüft; verbleibende CSS-Warnungen wurden gesichtet.
+- **Lighthouse:** Alle Seiten in Microsoft Edge mobil und am Desktop geprüft. Die Bewertungen für Performance, Barrierefreiheit, Best Practices und SEO lagen nahezu durchgehend im oberen grünen Bereich.
+- **Tastatur und NVDA:** Tastaturbedienung manuell geprüft. Mit NVDA wurden unter anderem der Sprunglink, die Überschriftennavigation und die Ausgabe der Laufzeiten getestet. Eine kurze Aufnahme veranschaulicht die Sprachausgabe bei Maus- und Tastaturnavigation.
+- **Darstellung und Funktion:** Alle Seiten bei Breiten von 360 bis 1920 Pixeln und bei 200 Prozent Zoom geprüft. Links, Bilder, aufklappbare Elemente, Netzwerkanfragen, Browserkonsole und Druckansichten kontrolliert. Zusätzliche Darstellungs- und Funktionstests in Firefox durchgeführt.
 
-- W3C HTML Validator
-- W3C CSS Validator
-- Chrome Lighthouse
-- Browser-Entwicklertools
-- Responsive Design Mode
-- manuelle Tests bei verschiedenen Bildschirmbreiten
-- Tastaturtest
-- Zoomtest bei 200 Prozent
-- Kontrolle der Browserkonsole
-- Prüfung aller Links, Bilder und aufklappbaren Elemente
+## Entwicklung
 
-Die fünf Hauptseiten erreichten in Lighthouse sowohl mobil als auch auf dem Desktop nahezu durchgehend Bestwerte in den Bereichen:
-
-- Performance
-- Accessibility
-- Best Practices
-- SEO
-
-## Entwicklungswerkzeuge
-
-- Visual Studio Code
-- Live Server
-- Git
-- GitHub
-- Squoosh zur Bildkomprimierung und Größenanpassung
-- Microsoft Edge für Lighthouse-Tests
-- Firefox für zusätzliche Darstellungs- und Funktionstests
-
-## Git-Workflow
-
-Die Entwicklung wurde fortlaufend mit Git versioniert. Inhaltliche Ergänzungen, Layoutänderungen, Refactorings, Fehlerkorrekturen und Performanceoptimierungen wurden in getrennten Commits dokumentiert. Der finale Entwicklungsstand befindet sich im Branch `main`.
-
-## Externe Bibliotheken und Frameworks
-
-Es wurden keine externen CSS- oder JavaScript-Frameworks und keine externen Schriftarten eingesetzt. Die Website basiert auf HTML, CSS und Vanilla JavaScript.
+- Die Website wurde mit HTML, CSS und Vanilla JavaScript umgesetzt, ohne externe Frameworks oder Schriftarten.
+- Bilder wurden mit Squoosh komprimiert und skaliert.
+- Die Entwicklung wurde mit Git und GitHub versioniert. Erweiterungen, Refactorings und Fehlerkorrekturen sind in getrennten Commits dokumentiert.
